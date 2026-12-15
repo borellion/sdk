@@ -130,7 +130,8 @@ test.describe('Prebid', () => {
 test.describe('Modal', () => {
   test('An ad modal is created when the modal trigger event is fired', async ({ page }) => {
     await injectIFrame(page, EXAMPLE_URL, EXAMPLE_IMAGE_MEDIUM_RECTANGLE, MEDIUM_RECTANGLE_ID);
-    await page.waitForFunction(() => window.banner1?.findComponent('render').meshInstances[0]._material._diffuseMap?.name != null);
+    // The modal trigger is only registered on fill, so wait for the ad, not the default banner
+    await page.waitForFunction(() => window.banner1?.findComponent('render').meshInstances[0]._material._diffuseMap?.name?.includes('default') === false);
     await page.evaluate(() => {
       let event = new CustomEvent('lose');
       document.dispatchEvent(event);
