@@ -25,7 +25,6 @@ export default function Borellion(props) {
   const adUnit = props.adUnit;
   const format = props.format ?? defaultFormat;
 
-  const width = props.width ?? formats[format].width;
   const height = props.height ?? formats[format].height;
 
   const newStyle = props.style ?? defaultStyle;
@@ -80,7 +79,7 @@ export default function Borellion(props) {
       if (session) session.end();
     }
     openURL(url);
-    if (props.beacon) sendOnClickMetric(props.adUnit, bannerData.campaignId);
+    if (beacon) sendOnClickMetric(adUnit, bannerData.campaignId);
   };
 
   const getCamera = () => {
