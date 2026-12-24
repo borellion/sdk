@@ -25,6 +25,7 @@ permissions:
 jobs:
   build-and-publish:
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -32,8 +33,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: '24' # Trusted publishing needs npm 11.5.1 or later
-          registry-url: 'https://registry.npmjs.org'
+          node-version: '22' # Playwright 1.45 hangs on recent versions of Node 24
           package-manager-cache: false
 
       - name: Install dependencies
@@ -49,6 +49,13 @@ jobs:
 
       - name: Run tests
         run: yarn run test
+
+      - name: Switch Node.js version for publishing
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24' # Trusted publishing needs npm 11.5.1 or later
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
 
       - name: Publish to npm
         run: node scripts/publish.js ${{ inputs.dry_run && '--dry-run' || '' }}
