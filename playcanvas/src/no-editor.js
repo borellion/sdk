@@ -1,5 +1,5 @@
 import { fetchCampaignAd, sendOnLoadMetric, sendOnClickMetric, AD_REFRESH_INTERVAL, DEFAULT_CTA_URL, DEFAULT_CAMPAIGN_ID } from '../../utils/networking';
-import { openURL, visibilityCheck, constructAdModal } from '../../utils/helpers';
+import { openURLFromXR, visibilityCheck, constructAdModal } from '../../utils/helpers';
 import * as pc from 'playcanvas';
 import { formats } from '../../utils/formats';
 
@@ -145,9 +145,9 @@ Borellion.prototype.onSelect = function(e, inputSource) {
 
     var result = this.app.systems.rigidbody.raycastFirst(from, to);
     if (result && result.entity == this.bannerEntity) {
-        this.app.xr.end();
-        sendOnClickMetric(this.adUnitId, this.campaignId);
-        openURL(this.ctaUrl);
+        const xr = this.app.xr;
+        const opening = openURLFromXR(this.ctaUrl, xr.session, () => new Promise(resolve => xr.end(resolve)));
+        if (opening) sendOnClickMetric(this.adUnitId, this.campaignId);
     }
 }
 

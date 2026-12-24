@@ -4,7 +4,7 @@
   import { onMount, onDestroy } from 'svelte';
   import { sendOnLoadMetric, sendOnClickMetric, fetchCampaignAd, AD_REFRESH_INTERVAL } from '../../utils/networking';
   import { formats, defaultFormat, defaultStyle } from '../../utils/formats';
-  import { openURL, visibilityCheck, constructAdModal } from '../../utils/helpers';
+  import { openURLFromXR, visibilityCheck, constructAdModal } from '../../utils/helpers';
   import pkg from '../package.json';
 
   const { version } = pkg;
@@ -98,12 +98,9 @@
 
   function onClick() {
     if (!bannerData) return;
-    if (renderer.xr.isPresenting) {
-      const session = renderer.xr.getSession();
-      if (session) session.end();
-    }
-    openURL(bannerData.cta_url);
-    if (beacon) sendOnClickMetric(adUnit, bannerData.campaignId);
+    const session = renderer.xr.isPresenting ? renderer.xr.getSession() : null;
+    const opening = openURLFromXR(bannerData.cta_url, session);
+    if (opening && beacon) sendOnClickMetric(adUnit, bannerData.campaignId);
   }
 </script>
 

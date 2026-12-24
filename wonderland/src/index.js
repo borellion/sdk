@@ -2,7 +2,7 @@
 
 import { fetchCampaignAd, sendOnLoadMetric, sendOnClickMetric, AD_REFRESH_INTERVAL } from '../../utils/networking';
 import { formats, defaultFormat } from '../../utils/formats';
-import { openURL, visibilityCheck, constructAdModal } from '../../utils/helpers';
+import { openURLFromXR, visibilityCheck, constructAdModal } from '../../utils/helpers';
 import pkg from '../package.json';
 const { version } = pkg;
 import {
@@ -311,20 +311,9 @@ export class Borellion extends Component {
   }
 
   onClick() {
-    if (this.banner?.url) {
-      if (this.engine.xr) {
-        this.engine.xr.session.end().then(this.executeClick.bind(this));
-      } else if (this.engine.xrSession) {
-        this.engine.xrSession.end().then(this.executeClick.bind(this));
-      } else {
-        this.executeClick();
-      }
-    }
-  }
-
-  executeClick() {
-    openURL(this.banner.url);
-    if (this.beacon) {
+    const session = this.engine.xr?.session ?? this.engine.xrSession;
+    const opening = openURLFromXR(this.banner?.url, session);
+    if (opening && this.beacon) {
       this.dynamicNetworking && this.dynamicNetworkFunctions?.sendOnClickMetric ?
         this.dynamicNetworkFunctions.sendOnClickMetric(this.adUnit, this.banner.campaignId) :
         sendOnClickMetric(this.adUnit, this.banner.campaignId);

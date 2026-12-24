@@ -89,6 +89,68 @@ const checkUserPlatform = async () => {
   return currentMatch;
 }
 
+const CONTINUE_PROMPT_ID = 'borellion-continue-prompt';
+
+/**
+ * Offers the ad as a link on the page, for when the browser blocked its tab.
+ * A tap on a link is always allowed to open one.
+ */
+const showContinuePrompt = url => {
+  document.getElementById(CONTINUE_PROMPT_ID)?.remove();
+
+  const prompt = document.createElement('div');
+  prompt.id = CONTINUE_PROMPT_ID;
+  Object.assign(prompt.style, {
+    position: 'fixed',
+    top: '50%',
+    left: '50%',
+    transform: 'translate(-50%, -50%)',
+    zIndex: '2147483647',
+    display: 'flex',
+    gap: '16px',
+    padding: '24px',
+    borderRadius: '16px',
+    backgroundColor: '#222222',
+    font: '20px sans-serif'
+  });
+
+  const link = document.createElement('a');
+  link.href = url;
+  link.target = '_blank';
+  link.textContent = 'Continue to ad';
+
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = 'Close';
+
+  for (const el of [link, close]) {
+    Object.assign(el.style, {
+      padding: '16px 24px',
+      border: '0',
+      borderRadius: '8px',
+      font: 'inherit',
+      textDecoration: 'none',
+      whiteSpace: 'nowrap',
+      cursor: 'pointer',
+      color: '#FFFFFF',
+      backgroundColor: el === link ? '#B45309' : '#555555'
+    });
+    el.addEventListener('click', () => prompt.remove());
+  }
+
+  // Games often listen for input on the whole page
+  for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click']) {
+    prompt.addEventListener(type, e => e.stopPropagation());
+  }
+
+  prompt.append(link, close);
+  document.body.append(prompt);
+}
+
+const openTab = url => {
+  if (!window.open(url, '_blank')) showContinuePrompt(url);
+}
+
 const openURL = url => {
   if (!url) return;
 
@@ -97,7 +159,7 @@ const openURL = url => {
   if (checkOculusBrowser().match) {
     if (url.includes('https://www.meta.com/experiences/')) {
         setTimeout(() => {
-          window.open(url, '_blank');
+          openTab(url);
         }, 1000);
         return;
     }
@@ -150,7 +212,69 @@ const openURL = url => {
     document.body.append(modal);
     return;
   }
-  window.open(url, '_blank');
+  openTab(url);
+}
+
+// How long to wait for the trigger to be released before checking whether the
+// browser would allow a tab anyway, and before giving up on the release. While a
+// trigger is still held down, it never gives up.
+const RELEASE_CHECK_MS = 400;
+const RELEASE_LIMIT_MS = 1500;
+
+let xrClickPending = false;
+
+/**
+ * Leaves XR and opens a URL, once the browser will allow it to open a tab.
+ *
+ * Browsers only open a tab within a few seconds of an action by the user, and
+ * in XR that action is the `select` event: a trigger being released, not
+ * pressed. Ending the session on the press means the release never counts, and
+ * the tab is blocked. So this waits for the release first.
+ *
+ * Called from a `select` handler, it continues on the `selectend` that follows
+ * straight after.
+ * @param {string} url
+ * @param {XRSession | null | undefined} session The current session, if any
+ * @param {() => Promise<unknown> | void} exitXR Ends the session
+ * @returns {boolean} false if there is no URL or a click is already under way,
+ *   in which case it shouldn't be counted
+ */
+const openURLFromXR = (url, session, exitXR = () => session.end()) => {
+  if (!url || xrClickPending) return false;
+  if (!session) {
+    openURL(url);
+    return true;
+  }
+
+  xrClickPending = true;
+  const events = ['select', 'selectend', 'end'];
+  let check, limit;
+
+  const leave = async () => {
+    events.forEach(type => session.removeEventListener(type, leave));
+    clearTimeout(check);
+    clearTimeout(limit);
+    try {
+      await exitXR();
+    } catch (e) {
+      // The session had already ended
+    }
+    xrClickPending = false;
+    openURL(url);
+  };
+
+  events.forEach(type => session.addEventListener(type, leave));
+  // For clicks that aren't a trigger press, or whose release came first
+  check = setTimeout(() => {
+    if (navigator.userActivation?.isActive !== false) leave();
+  }, RELEASE_CHECK_MS);
+  const giveUp = () => {
+    const held = Array.from(session.inputSources ?? []).some(source => source.gamepad?.buttons[0]?.pressed);
+    if (held) limit = setTimeout(giveUp, 100);
+    else leave();
+  };
+  limit = setTimeout(giveUp, RELEASE_LIMIT_MS);
+  return true;
 }
 
 const urlContainsUTMParams = (url) => {
@@ -346,6 +470,7 @@ export {
   checkDesktopBrowser,
   checkUserPlatform,
   openURL,
+  openURLFromXR,
   urlContainsUTMParams,
   appendUTMParams,
   visibilityCheck,
