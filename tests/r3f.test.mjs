@@ -87,7 +87,13 @@ test.describe('Prebid', () => {
     await injectIFrame(page, EXAMPLE_URL, EXAMPLE_IMAGE_MEDIUM_RECTANGLE, MEDIUM_RECTANGLE_ID);
     await injectIFrame(page, EXAMPLE_URL2, EXAMPLE_IMAGE_BILLBOARD, BILLBOARD_ID);
     await injectIFrame(page, EXAMPLE_URL3, EXAMPLE_IMAGE_MOBILE_PHONE_INTERSTITIAL, MOBILE_PHONE_INTERSTITIAL_ID);
-    await page.waitForFunction(([v]) => window.scene.children[1].children[0].url?.includes(v), [EXAMPLE_URL]);
+    // Each banner checks for its ad on its own timer, so wait for all three
+    await page.waitForFunction(([v1, v2, v3]) =>
+      window.scene.children[1].children[0].url?.includes(v1) &&
+      window.scene.children[2].children[0].url?.includes(v2) &&
+      window.scene.children[3].children[0].url?.includes(v3),
+      [EXAMPLE_URL, EXAMPLE_URL2, EXAMPLE_URL3]
+    );
     const link1 = await page.evaluate(() => window.scene.children[1].children[0].url);
     const link2 = await page.evaluate(() => window.scene.children[2].children[0].url);
     const link3 = await page.evaluate(() => window.scene.children[3].children[0].url);

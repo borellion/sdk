@@ -72,7 +72,11 @@ test.describe('Prebid', () => {
     await injectIFrame(page, EXAMPLE_URL, EXAMPLE_IMAGE_MEDIUM_RECTANGLE, MEDIUM_RECTANGLE_ID);
     await injectIFrame(page, EXAMPLE_URL2, EXAMPLE_IMAGE_BILLBOARD, BILLBOARD_ID);
     await injectIFrame(page, EXAMPLE_URL3, EXAMPLE_IMAGE_MOBILE_PHONE_INTERSTITIAL, MOBILE_PHONE_INTERSTITIAL_ID);
-    await page.waitForFunction(([v]) => window.scene.children.filter(c => c.isMesh)[0].url?.includes(v), [EXAMPLE_URL]);
+    // Each banner checks for its ad on its own timer, so wait for all three
+    await page.waitForFunction(expected => {
+      const banners = window.scene.children.filter(c => c.isMesh);
+      return expected.every((url, i) => banners[i].url?.includes(url));
+    }, [EXAMPLE_URL, EXAMPLE_URL2, EXAMPLE_URL3]);
     const link1 = await page.evaluate(() => window.scene.children.filter(c => c.isMesh)[0].url);
     const link2 = await page.evaluate(() => window.scene.children.filter(c => c.isMesh)[1].url);
     const link3 = await page.evaluate(() => window.scene.children.filter(c => c.isMesh)[2].url);
