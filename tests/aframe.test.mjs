@@ -113,7 +113,11 @@ test.describe('Prebid', () => {
     await injectIFrame(page, EXAMPLE_URL, EXAMPLE_IMAGE_MEDIUM_RECTANGLE, MEDIUM_RECTANGLE_ID);
     await injectIFrame(page, EXAMPLE_URL2, EXAMPLE_IMAGE_BILLBOARD, BILLBOARD_ID);
     await injectIFrame(page, EXAMPLE_URL3, EXAMPLE_IMAGE_MOBILE_PHONE_INTERSTITIAL, MOBILE_PHONE_INTERSTITIAL_ID);
-    await page.waitForFunction(([v]) => document.querySelector('#banner1 > a-plane')?.components?.material?.data?.src?.currentSrc == v, [EXAMPLE_IMAGE_MEDIUM_RECTANGLE]);
+    // Each banner checks for its ad on its own timer, so wait for all three
+    await page.waitForFunction(expected =>
+      expected.every((image, i) => document.querySelector(`#banner${i + 1} > a-plane`)?.components?.material?.data?.src?.currentSrc == image),
+      [EXAMPLE_IMAGE_MEDIUM_RECTANGLE, EXAMPLE_IMAGE_BILLBOARD, EXAMPLE_IMAGE_MOBILE_PHONE_INTERSTITIAL]
+    );
     const img1 = await banner1.evaluate(srcEvaluate);
     const img2 = await banner2.evaluate(srcEvaluate);
     const img3 = await banner3.evaluate(srcEvaluate);
@@ -129,9 +133,10 @@ test.describe('Prebid', () => {
     await injectIFrame(page, EXAMPLE_URL, EXAMPLE_IMAGE_MEDIUM_RECTANGLE, MEDIUM_RECTANGLE_ID);
     await injectIFrame(page, EXAMPLE_URL2, EXAMPLE_IMAGE_BILLBOARD, BILLBOARD_ID);
     await injectIFrame(page, EXAMPLE_URL3, EXAMPLE_IMAGE_MOBILE_PHONE_INTERSTITIAL, MOBILE_PHONE_INTERSTITIAL_ID);
-    await page.waitForFunction(
-      ([expectedValue]) => document.querySelector('#banner1 > a-plane').components.material.data.src.currentSrc == expectedValue,
-      [EXAMPLE_IMAGE_MEDIUM_RECTANGLE]
+    // Each banner checks for its ad on its own timer, so wait for all three
+    await page.waitForFunction(expected =>
+      expected.every((url, i) => document.querySelector(`#banner${i + 1}`)?.url?.includes(url)),
+      [EXAMPLE_URL, EXAMPLE_URL2, EXAMPLE_URL3]
     );
     const link1 = await banner1.evaluate(node => node.url);
     const link2 = await banner2.evaluate(node => node.url);
