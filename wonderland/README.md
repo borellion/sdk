@@ -2,6 +2,8 @@
 
 Monetize your Wonderland Engine WebXR experiences with Borellion banner ads.
 
+**Using a coding agent?** Point it at https://docs.borellion.com/llms.txt. The code for Wonderland Engine is at https://docs.borellion.com/snippets/wonderland.md.
+
 ## Installation
 
 ```sh

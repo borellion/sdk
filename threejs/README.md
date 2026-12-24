@@ -2,6 +2,8 @@
 
 Monetize your three.js WebXR experiences with Borellion banner ads.
 
+**Using a coding agent?** Point it at https://docs.borellion.com/llms.txt. The code for three.js is at https://docs.borellion.com/snippets/threejs.md.
+
 ## Installation
 
 ```sh

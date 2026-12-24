@@ -2,6 +2,8 @@
 
 Monetize your Threlte/Svelte WebXR experiences with Borellion banner ads.
 
+**Using a coding agent?** Point it at https://docs.borellion.com/llms.txt. The code for Threlte is at https://docs.borellion.com/snippets/threlte.md.
+
 ## Installation
 
 ```sh

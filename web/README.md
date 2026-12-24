@@ -2,6 +2,8 @@
 
 Monetize your web experiences with Borellion banner ads via Web Components.
 
+**Using a coding agent?** Point it at https://docs.borellion.com/llms.txt. The code for web pages is at https://docs.borellion.com/snippets/web.md.
+
 ## Installation
 
 **CDN:**
