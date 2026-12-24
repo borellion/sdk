@@ -216,7 +216,8 @@ const openURL = url => {
 }
 
 // How long to wait for the trigger to be released before checking whether the
-// browser would allow a tab anyway, and before giving up on the release
+// browser would allow a tab anyway, and before giving up on the release. While a
+// trigger is still held down, it never gives up.
 const RELEASE_CHECK_MS = 400;
 const RELEASE_LIMIT_MS = 1500;
 
@@ -267,7 +268,12 @@ const openURLFromXR = (url, session, exitXR = () => session.end()) => {
   check = setTimeout(() => {
     if (navigator.userActivation?.isActive !== false) leave();
   }, RELEASE_CHECK_MS);
-  limit = setTimeout(leave, RELEASE_LIMIT_MS);
+  const giveUp = () => {
+    const held = Array.from(session.inputSources ?? []).some(source => source.gamepad?.buttons[0]?.pressed);
+    if (held) limit = setTimeout(giveUp, 100);
+    else leave();
+  };
+  limit = setTimeout(giveUp, RELEASE_LIMIT_MS);
   return true;
 }
 

@@ -97,6 +97,24 @@ test.describe('Clicking an ad in XR', () => {
     expect(after).toEqual({ opened: 1, ended: 1 });
   });
 
+  test('A trigger held down for a while is waited for', async ({ page }) => {
+    await stubOpen(page);
+    await page.evaluate(() => {
+      // Playwright's own calls count as actions by the user
+      Object.defineProperty(navigator, 'userActivation', { value: { isActive: false } });
+      window.trigger = { pressed: true };
+      window.session.inputSources = [{ gamepad: { buttons: [window.trigger] } }, {}];
+      window.ad.onClick();
+    });
+    await page.waitForTimeout(3000);
+    expect(await state(page)).toEqual({ opened: 0, ended: 0 });
+    await page.evaluate(() => {
+      window.trigger.pressed = false;
+      ['select', 'selectend'].forEach(type => window.session.dispatchEvent(new Event(type)));
+    });
+    await expect.poll(() => state(page)).toEqual({ opened: 1, ended: 1 });
+  });
+
   test('A click without a trigger release still opens', async ({ page }) => {
     await stubOpen(page);
     await page.evaluate(() => window.ad.onClick());
