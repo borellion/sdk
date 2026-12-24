@@ -1,6 +1,6 @@
 {
   "name": "@borellion/playcanvas-sdk",
-  "version": "4.1.2",
+  "version": "4.1.3",
   "description": "PlayCanvas SDK for Borellion Banner integration.",
   "main": "dist/borellion-playcanvas-sdk.js",
   "exports": {
