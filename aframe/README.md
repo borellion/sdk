@@ -2,6 +2,8 @@
 
 Monetize your A-Frame WebXR experiences with Borellion banner ads.
 
+**Using a coding agent?** Point it at https://docs.borellion.com/llms.txt. The code for A-Frame is at https://docs.borellion.com/snippets/a-frame.md.
+
 ## Installation
 
 **CDN:**

@@ -2,6 +2,8 @@
 
 Monetize your PlayCanvas WebXR experiences with Borellion banner ads.
 
+**Using a coding agent?** Point it at https://docs.borellion.com/llms.txt. The code for PlayCanvas is at https://docs.borellion.com/snippets/playcanvas.md.
+
 ## Installation
 
 **Editor:** Download and import `borellion-playcanvas-sdk-editor.js` from the CDN:

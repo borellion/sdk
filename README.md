@@ -20,6 +20,8 @@ Monetize your 3D and WebXR experiences with the Borellion Ads SDK. Display banne
 
 ## Quick Start
 
+**Using a coding agent?** Point it at https://docs.borellion.com/llms.txt. It has the rules for adding the SDK, and links to working code for every framework.
+
 1. **Create an ad unit** at [borellion.com](https://www.borellion.com) to get your Ad Unit ID
 2. **Install the SDK** for your framework (see table above)
 3. **Add a banner** to your scene:

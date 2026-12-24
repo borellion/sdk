@@ -2,6 +2,8 @@
 
 Monetize your React Three Fiber WebXR experiences with Borellion banner ads.
 
+**Using a coding agent?** Point it at https://docs.borellion.com/llms.txt. The code for React Three Fiber is at https://docs.borellion.com/snippets/r3f.md.
+
 ## Installation
 
 ```sh

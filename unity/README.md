@@ -2,6 +2,8 @@
 
 Monetize your Unity WebXR and VR experiences with Borellion banner ads.
 
+**Using a coding agent?** Point it at https://docs.borellion.com/llms.txt. The code for Unity is at https://docs.borellion.com/snippets/unity.md.
+
 ## Installation
 
 ### Option A: Asset Package

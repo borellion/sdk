@@ -2,6 +2,8 @@
 
 Monetize your Babylon.js WebXR experiences with Borellion banner ads.
 
+**Using a coding agent?** Point it at https://docs.borellion.com/llms.txt. The code for Babylon.js is at https://docs.borellion.com/snippets/babylonjs.md.
+
 ## Installation
 
 **CDN:**
