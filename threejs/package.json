@@ -28,6 +28,6 @@
     "webpack-dev-server": "^4.9.2"
   },
   "peerDependencies": {
-    "three": "^0.148.0"
+    "three": ">=0.148.0"
   }
 }

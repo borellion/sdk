@@ -24,7 +24,7 @@
   "peerDependencies": {
     "@threlte/core": "^8.0.0",
     "svelte": "^5.0.0",
-    "three": "^0.151.0"
+    "three": ">=0.151.0"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^4.0.0",

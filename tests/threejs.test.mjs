@@ -63,6 +63,45 @@ test.describe('Navigation', () => {
   });
 });
 
+test.describe('Refresh', () => {
+  test('The banner finds a camera that is not in the scene', async ({ page }) => {
+    await page.waitForFunction(() => window.scene?.children[1]?.lastCamera != null);
+    const isSameCamera = await page.evaluate(() => {
+      const [camera, banner] = window.scene.children;
+      window.scene.remove(camera);
+      banner.refreshIfVisible();
+      return banner.getCamera() === camera;
+    });
+    expect(isSameCamera).toBe(true);
+  });
+
+  test('The refresh waits when there is no camera yet', async ({ page }) => {
+    await page.waitForFunction(() => window.scene?.children[1]?.lastCamera != null);
+    const camera = await page.evaluate(() => {
+      const [camera, banner] = window.scene.children;
+      window.scene.remove(camera);
+      banner.lastCamera = null;
+      banner.refreshIfVisible();
+      return banner.getCamera();
+    });
+    expect(camera).toBe(null);
+  });
+});
+
+test.describe('Debug mode', () => {
+  test('Sample ads are not counted as views or clicks', async ({ page }) => {
+    const events = [];
+    page.on('request', request => {
+      if (request.url().includes('/zgraphql')) events.push(request.postData());
+    });
+    await page.goto('http://localhost:8080/tests/threejs/?debug=true');
+    await page.waitForFunction(() => window.scene?.children[2]?.banner?.src?.includes('/ad/sample'));
+    await page.evaluate(() => window.scene.children[2].onClick());
+    await page.waitForTimeout(2000);
+    expect(events).toEqual([]);
+  });
+});
+
 test.describe('Prebid', () => {
   test('Ad creative is loaded once bids is no longer null', async ({ page }) => {
     await injectIFrame(page, EXAMPLE_URL, EXAMPLE_IMAGE_MEDIUM_RECTANGLE, MEDIUM_RECTANGLE_ID);

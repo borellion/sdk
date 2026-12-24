@@ -26,4 +26,4 @@ const beacon = new Borellion('YOUR_SPACE_ID');
 
 ## Documentation
 
-Full details: [borellion.com/docs](https://www.borellion.com/docs/guides/developers)
+Full details: [docs.borellion.com](https://docs.borellion.com/graph/beacon/about)

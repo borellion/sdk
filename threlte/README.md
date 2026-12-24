@@ -12,7 +12,7 @@ npm install @borellion/threlte-sdk
 
 ```svelte
 <script>
-  import { Borellion } from '@borellion/threlte-sdk';
+  import Borellion from '@borellion/threlte-sdk';
 </script>
 
 <Borellion
@@ -53,4 +53,4 @@ Add `?debug=true` to your URL to load sample ads during development.
 
 ## Documentation
 
-Full integration guide: [borellion.com/docs](https://www.borellion.com/docs/guides/developers/integrate/threlte)
+Full integration guide: [docs.borellion.com](https://docs.borellion.com/guides/developers/integrate/threlte)

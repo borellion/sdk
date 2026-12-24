@@ -11,7 +11,7 @@ npm install @borellion/r3f-sdk
 ## Quick Start
 
 ```jsx
-import { Borellion } from '@borellion/r3f-sdk';
+import Borellion from '@borellion/r3f-sdk';
 
 function Scene() {
   return (
@@ -27,7 +27,7 @@ function Scene() {
 For WebXR experiences, use the XR variant:
 
 ```js
-import { BorellionXR } from '@borellion/r3f-sdk/xr';
+import BorellionXR from '@borellion/r3f-sdk/xr';
 ```
 
 ## Props
@@ -55,4 +55,4 @@ Add `?debug=true` to your URL to load sample ads during development.
 
 ## Documentation
 
-Full integration guide: [borellion.com/docs](https://www.borellion.com/docs/guides/developers/integrate/r3f)
+Full integration guide: [docs.borellion.com](https://docs.borellion.com/guides/developers/integrate/r3f)

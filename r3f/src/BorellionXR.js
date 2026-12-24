@@ -4,7 +4,7 @@ import { useThree } from '@react-three/fiber';
 import { Interactive } from '@react-three/xr';
 import { sendOnLoadMetric, sendOnClickMetric, fetchCampaignAd, AD_REFRESH_INTERVAL } from '../../utils/networking';
 import { formats, defaultFormat, defaultStyle } from '../../utils/formats';
-import { openURLFromXR, visibilityCheck, constructAdModal } from '../../utils/helpers';
+import { openURLFromXR, visibilityCheck, markAsSRGB, constructAdModal } from '../../utils/helpers';
 
 export * from '../../utils/formats';
 import pkg from '../package.json';
@@ -19,7 +19,7 @@ export default function Borellion(props) {
   const [bannerData, setBannerData] = useState(false);
   const [material, setMaterial] = useState(new THREE.MeshBasicMaterial());
   const [refreshInterval, setRefreshInterval] = useState(null);
-  const { scene, gl } = useThree();
+  const { gl, get } = useThree();
   const mesh = useRef();
 
   const adUnit = props.adUnit;
@@ -44,7 +44,7 @@ export default function Borellion(props) {
         setBannerData({ image: asset_url, url: cta_url, campaignId: CampaignId });
         mesh.current.url = cta_url;
         new THREE.TextureLoader().load(asset_url, tex => {
-          setMaterial(new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+          setMaterial(new THREE.MeshBasicMaterial({ map: markAsSRGB(tex), transparent: true }));
         });
       },
       onFill: (activeCampaign) => {
@@ -63,7 +63,7 @@ export default function Borellion(props) {
 
         if (beacon) sendOnLoadMetric(adUnit, activeCampaign.CampaignId);
         new THREE.TextureLoader().load(asset_url, tex => {
-          setMaterial(new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+          setMaterial(new THREE.MeshBasicMaterial({ map: markAsSRGB(tex), transparent: true }));
         });
         setBannerData({ image: asset_url, url: cta_url, campaignId: activeCampaign.CampaignId });
         mesh.current.url = cta_url;
@@ -87,7 +87,7 @@ export default function Borellion(props) {
     if (gl.xr.isPresenting) {
       camera = gl.xr.getCamera();
     } else {
-      camera = scene.getObjectByProperty('isCamera', true);
+      camera = get().camera;
     }
 
     return camera;
@@ -109,7 +109,7 @@ export default function Borellion(props) {
           onFill: (activeCampaign) => {
             const { asset_url, cta_url } = activeCampaign.Ads[0];
             new THREE.TextureLoader().load(asset_url, tex => {
-              setMaterial(new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+              setMaterial(new THREE.MeshBasicMaterial({ map: markAsSRGB(tex), transparent: true }));
             });
             setBannerData({ image: asset_url, url: cta_url, campaignId: activeCampaign.CampaignId });
           }

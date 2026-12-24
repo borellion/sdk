@@ -2,7 +2,7 @@
 
 Monetize your 3D and WebXR experiences with the Borellion Ads SDK. Display banner ads in virtual environments across multiple frameworks.
 
-[![Documentation](https://img.shields.io/badge/docs-borellion.com-blue)](https://www.borellion.com/docs)
+[![Documentation](https://img.shields.io/badge/docs-borellion.com-blue)](https://docs.borellion.com)
 
 ## Supported Platforms
 
@@ -26,7 +26,7 @@ Monetize your 3D and WebXR experiences with the Borellion Ads SDK. Display banne
 
 ```jsx
 // React Three Fiber
-import { Borellion } from '@borellion/r3f-sdk';
+import Borellion from '@borellion/r3f-sdk';
 
 <Borellion
   adUnit="YOUR_AD_UNIT_ID"
@@ -65,7 +65,7 @@ http://localhost:3000/?debug=true
 
 ## Documentation
 
-Full integration guides for each platform: [borellion.com/docs](https://www.borellion.com/docs/guides/developers/integrate)
+Full integration guides for each platform: [docs.borellion.com](https://docs.borellion.com/guides/developers/getting-started)
 
 ## Development
 
