@@ -305,6 +305,17 @@ const visibilityCheck = (bbMin, bbMax, cameraProjMatrix, cameraWorldMatrix) => {
   return frustum.intersectsBox(boundingBox);
 }
 
+/**
+ * Marks an ad's texture as sRGB, like the image it was loaded from. Without it,
+ * three.js r152 and later show the ad too light. Earlier versions ignore it.
+ * @param {import('three').Texture} texture
+ * @returns the same texture
+ */
+const markAsSRGB = texture => {
+  texture.colorSpace = 'srgb';
+  return texture;
+}
+
 const constructAdModal = (adUnitId, campaignId, format, image, url, useBackground, delay = 0) => {
   const popover = document.createElement('div');
   popover.setAttribute('popover', 'manual');
@@ -474,5 +485,6 @@ export {
   urlContainsUTMParams,
   appendUTMParams,
   visibilityCheck,
+  markAsSRGB,
   constructAdModal,
 };

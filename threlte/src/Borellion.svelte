@@ -4,7 +4,7 @@
   import { onMount, onDestroy } from 'svelte';
   import { sendOnLoadMetric, sendOnClickMetric, fetchCampaignAd, AD_REFRESH_INTERVAL } from '../../utils/networking';
   import { formats, defaultFormat, defaultStyle } from '../../utils/formats';
-  import { openURLFromXR, visibilityCheck, constructAdModal } from '../../utils/helpers';
+  import { openURLFromXR, visibilityCheck, markAsSRGB, constructAdModal } from '../../utils/helpers';
   import pkg from '../package.json';
 
   const { version } = pkg;
@@ -36,7 +36,7 @@
         bannerData = { cta_url, campaignId: CampaignId };
         if (meshRef) meshRef.url = cta_url;
         new THREE.TextureLoader().load(asset_url, tex => {
-          material = new THREE.MeshBasicMaterial({ map: tex, transparent: true });
+          material = new THREE.MeshBasicMaterial({ map: markAsSRGB(tex), transparent: true });
         });
       },
       onFill: (activeCampaign) => {
@@ -58,7 +58,7 @@
         if (meshRef) meshRef.url = cta_url;
 
         new THREE.TextureLoader().load(asset_url, tex => {
-          material = new THREE.MeshBasicMaterial({ map: tex, transparent: true });
+          material = new THREE.MeshBasicMaterial({ map: markAsSRGB(tex), transparent: true });
         });
       }
     });
@@ -82,7 +82,7 @@
         onFill: (activeCampaign) => {
           const { asset_url } = activeCampaign.Ads[0];
           new THREE.TextureLoader().load(asset_url, tex => {
-            material = new THREE.MeshBasicMaterial({ map: tex, transparent: true });
+            material = new THREE.MeshBasicMaterial({ map: markAsSRGB(tex), transparent: true });
           });
         }
       });

@@ -167,13 +167,29 @@ const getSampleBanner = (format) => {
   return { Ads: [{ asset_url: `${DB_ENDPOINT}/ad/sample?format=${format}&timestamp=${Date.now()}`, cta_url: DEFAULT_CTA_URL }], CampaignId: DEFAULT_CAMPAIGN_ID }
 }
 
+// Why each ad unit last showed the default banner, so a refresh doesn't repeat it
+const lastReasons = {};
+
+const explainDefaultBanner = (adUnitId, status) => {
+  if (lastReasons[adUnitId] === status) return;
+  lastReasons[adUnitId] = status;
+
+  if (status == 204) {
+    console.info(`Borellion: showing the default banner. There's no ad for ad unit ${adUnitId} right now. If this keeps happening, check that the ad unit ID is right.`);
+  } else {
+    console.warn(`Borellion: showing the default banner. The ad server answered ${status} for ad unit ${adUnitId}. Check that ${window.location.hostname} is the domain you entered for this ad unit.`);
+  }
+}
+
 const fetchFromBorellionAPI = async (adUnitId, format, style, shouldOverride, overrideEntry, customDefaultImage = null, customDefaultCtaUrl = null) => {
   try {
     const url = encodeURI(window.location.href).replace(/\/$/, ''); // If URL ends with a slash, remove it
     const res = await fetch(`${DB_ENDPOINT}/ad?ad_unit_id=${adUnitId}&url=${url}`);
     if (res.status == 200) {
+      delete lastReasons[adUnitId];
       return await res.json();
     }
+    explainDefaultBanner(adUnitId, res.status);
     return getDefaultBanner(format, style, shouldOverride, overrideEntry?.format, customDefaultImage, customDefaultCtaUrl);
   } catch(e) {
     console.warn('Error retrieving campaign banner. Using default.');
@@ -276,6 +292,7 @@ Check https://docs.borellion.com/guides/developers/ad-units for more information
  * @returns A Promise representing the POST request
  */
 const sendOnLoadMetric = async (adUnitId, campaignId = null) => {
+  if (isDebug) return; // Sample ads aren't real views
   const { platform, confidence } = await checkUserPlatform();
 
   try {
@@ -292,6 +309,7 @@ const sendOnLoadMetric = async (adUnitId, campaignId = null) => {
 };
 
 const sendOnClickMetric = async (adUnitId, campaignId = null) => {
+  if (isDebug) return;
   const { platform, confidence } = await checkUserPlatform();
 
   try {
@@ -306,6 +324,7 @@ const sendOnClickMetric = async (adUnitId, campaignId = null) => {
 }
 
 const analyticsSession = async (adUnitId, campaignId) => {
+  if (isDebug) return;
   const { platform, confidence } = await checkUserPlatform();
   try {
     await fetch(BEACON_GRAPHQL_URI, {

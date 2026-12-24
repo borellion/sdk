@@ -42,6 +42,6 @@
     "webpack-dev-server": "^4.9.2"
   },
   "peerDependencies": {
-    "three": "^0.151.0"
+    "three": ">=0.151.0"
   }
 }

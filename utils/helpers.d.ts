@@ -48,4 +48,9 @@ export function openURL(url: any): void;
 export function openURLFromXR(url: string, session: any, exitXR?: () => Promise<unknown> | void): boolean;
 export function urlContainsUTMParams(url: any): boolean;
 export function appendUTMParams(url: any, adUnitId: any): string;
+/**
+ * Marks an ad's texture as sRGB, so three.js r152 and later show its real colors
+ * @returns the same texture
+ */
+export function markAsSRGB(texture: any): any;
 export function visibilityCheck(bbMin: number[], bbMax: number[], cameraProjMatrix: number[], cameraWorldMatrix: number[]): boolean;

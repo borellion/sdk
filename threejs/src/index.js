@@ -9,7 +9,7 @@ import {
 } from 'three';
 import { sendOnLoadMetric, sendOnClickMetric, fetchCampaignAd, AD_REFRESH_INTERVAL } from '../../utils/networking';
 import { formats } from '../../utils/formats';
-import { openURLFromXR, visibilityCheck, constructAdModal } from '../../utils/helpers';
+import { openURLFromXR, visibilityCheck, markAsSRGB, constructAdModal } from '../../utils/helpers';
 import pkg from '../package.json';
 const { version } = pkg;
 
@@ -51,7 +51,7 @@ export default class Borellion extends Mesh {
       this.banner.url = url;
       this.banner.campaignId = campaign.CampaignId;
       new TextureLoader().load(image, (texture) => {
-        this.material.map = texture;
+        this.material.map = markAsSRGB(texture);
         this.material.needsUpdate = true;
       });
     };
@@ -65,6 +65,12 @@ export default class Borellion extends Mesh {
     });
     this.onClick = this.onClick.bind(this);
 
+    // The camera doesn't have to be in the scene, so remember the one that draws the banner
+    this.lastCamera = null;
+    this.onBeforeRender = (renderer, scene, camera) => {
+      this.lastCamera = camera;
+    };
+
     setInterval(this.refreshIfVisible.bind(this), AD_REFRESH_INTERVAL);
   }
 
@@ -75,27 +81,23 @@ export default class Borellion extends Mesh {
     }
   }
 
+  /** @returns {Camera | null} null until the banner has been drawn or its scene holds a camera */
   getCamera() {
-    /** @type {Camera} */
-    let camera = null;
-    let getScene = () => {
-      let parent = this.parent;
-      while (parent.parent != null) {
-        parent = parent.parent;
-      }
-      return parent;
-    }
-    // Get the origin of the camera
     if (this.renderer?.xr.isPresenting) {
-      camera = this.renderer.xr.getCamera();
-    } else {
-      camera = getScene().getObjectByProperty('isCamera', true);
+      return this.renderer.xr.getCamera();
     }
-    return camera;
+    if (this.lastCamera) return this.lastCamera;
+
+    let root = this;
+    while (root.parent != null) {
+      root = root.parent;
+    }
+    return root.getObjectByProperty('isCamera', true) ?? null;
   }
 
   refreshIfVisible() {
     const camera = this.getCamera();
+    if (!camera) return; // Nobody has seen the banner yet
     this.geometry.computeBoundingBox();
     const bb = new Box3().setFromObject(this);
     const isVisible = visibilityCheck(
@@ -112,7 +114,7 @@ export default class Borellion extends Mesh {
           this.banner.url = url;
           this.banner.campaignId = campaign.CampaignId;
           new TextureLoader().load(image, (texture) => {
-            this.material.map = texture;
+            this.material.map = markAsSRGB(texture);
             this.material.needsUpdate = true;
           });
         }

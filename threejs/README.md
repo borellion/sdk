@@ -49,4 +49,4 @@ Add `?debug=true` to your URL to load sample ads during development.
 
 ## Documentation
 
-Full integration guide: [borellion.com/docs](https://www.borellion.com/docs/guides/developers/integrate/threejs)
+Full integration guide: [docs.borellion.com](https://docs.borellion.com/guides/developers/integrate/threejs)

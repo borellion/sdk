@@ -39,4 +39,4 @@ Download and import the `.unitypackage` via `Assets > Import Package > Custom Pa
 
 ## Documentation
 
-Full integration guide: [borellion.com/docs](https://www.borellion.com/docs/guides/developers/integrate/unity)
+Full integration guide: [docs.borellion.com](https://docs.borellion.com/guides/developers/integrate/unity)
