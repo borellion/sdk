@@ -9,7 +9,7 @@ import {
 } from 'three';
 import { sendOnLoadMetric, sendOnClickMetric, fetchCampaignAd, AD_REFRESH_INTERVAL } from '../../utils/networking';
 import { formats } from '../../utils/formats';
-import { openURL, visibilityCheck, constructAdModal } from '../../utils/helpers';
+import { openURLFromXR, visibilityCheck, constructAdModal } from '../../utils/helpers';
 import pkg from '../package.json';
 const { version } = pkg;
 
@@ -69,15 +69,9 @@ export default class Borellion extends Mesh {
   }
 
   onClick() {
-    if (this.banner.url) {
-      if (this.renderer != null && this.renderer.xr.getSession() != null) {
-        this.renderer.xr.getSession().end();
-      }
-
-      openURL(this.banner.url);
-      if (this.beacon) {
-        sendOnClickMetric(this.adUnit, this.banner.campaignId);
-      }
+    const opening = openURLFromXR(this.banner.url, this.renderer?.xr.getSession());
+    if (opening && this.beacon) {
+      sendOnClickMetric(this.adUnit, this.banner.campaignId);
     }
   }
 

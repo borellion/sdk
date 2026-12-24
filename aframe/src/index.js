@@ -2,7 +2,7 @@
 
 import { fetchCampaignAd, sendOnLoadMetric, sendOnClickMetric, analyticsSession, AD_REFRESH_INTERVAL } from '../../utils/networking';
 import { formats, defaultFormat, defaultStyle } from '../../utils/formats';
-import { openURL, visibilityCheck, constructAdModal } from '../../utils/helpers';
+import { openURLFromXR, visibilityCheck, constructAdModal } from '../../utils/helpers';
 import pkg from '../package.json';
 const { version } = pkg;
 import { getOverrideUnitInfo } from '../../utils/networking';
@@ -265,13 +265,12 @@ async function updateBanner(banner, plane, el, adUnit, format, style, height, be
     // handle clicks
     plane.onclick = async () => {
       const scene = document.querySelector('a-scene');
-      await scene.exitVR();
+      // Without a WebXR session there is no trigger release to wait for
+      if (!scene.xrSession) await scene.exitVR();
       // Open link in new tab
-      if (banner.url) {
-        openURL(banner.url);
-        if (beacon) {
-          sendOnClickMetric(adUnit, banner.campaignId);
-        }
+      const opening = openURLFromXR(banner.url, scene.xrSession, () => scene.exitVR());
+      if (opening && beacon) {
+        sendOnClickMetric(adUnit, banner.campaignId);
       }
     };
 

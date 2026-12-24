@@ -2,7 +2,7 @@
 
 import { fetchCampaignAd, sendOnLoadMetric, sendOnClickMetric, AD_REFRESH_INTERVAL } from '../../utils/networking';
 import { formats } from '../../utils/formats';
-import { openURL, visibilityCheck, constructAdModal } from '../../utils/helpers';
+import { openURLFromXR, visibilityCheck, constructAdModal } from '../../utils/helpers';
 import pkg from '../package.json';
 const { version } = pkg;
 
@@ -25,14 +25,10 @@ export default class Borellion {
     this.banner.actionManager = new BABYLON.ActionManager(scene);
     this.banner.actionManager.registerAction(
       new BABYLON.ExecuteCodeAction(BABYLON.ActionManager.OnPickTrigger, () => {
-        if (webXRExperienceHelper?.baseExperience) {
-          webXRExperienceHelper.baseExperience.sessionManager.exitXRAsync().then(() => {
-            openURL(this.banner.url);
-          });
-        } else {
-          openURL(this.banner.url);
-        }
-        if (beacon) sendOnClickMetric(adUnit, this.banner.campaignId);
+        const sessionManager = webXRExperienceHelper?.baseExperience?.sessionManager;
+        const session = sessionManager?.inXRSession ? sessionManager.session : null;
+        const opening = openURLFromXR(this.banner.url, session, () => sessionManager.exitXRAsync());
+        if (opening && beacon) sendOnClickMetric(adUnit, this.banner.campaignId);
       })
     );
 

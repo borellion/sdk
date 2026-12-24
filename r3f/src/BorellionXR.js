@@ -4,7 +4,7 @@ import { useThree } from '@react-three/fiber';
 import { Interactive } from '@react-three/xr';
 import { sendOnLoadMetric, sendOnClickMetric, fetchCampaignAd, AD_REFRESH_INTERVAL } from '../../utils/networking';
 import { formats, defaultFormat, defaultStyle } from '../../utils/formats';
-import { openURL, visibilityCheck, constructAdModal } from '../../utils/helpers';
+import { openURLFromXR, visibilityCheck, constructAdModal } from '../../utils/helpers';
 
 export * from '../../utils/formats';
 import pkg from '../package.json';
@@ -74,12 +74,9 @@ export default function Borellion(props) {
   const onClick = (event) => {
     const banner = bannerData;
     let url = banner.url || banner.properties?.url || mesh.current?.url;
-    if (gl.xr.isPresenting) {
-      const session = gl.xr.getSession();
-      if (session) session.end();
-    }
-    openURL(url);
-    if (beacon) sendOnClickMetric(adUnit, bannerData.campaignId);
+    const session = gl.xr.isPresenting ? gl.xr.getSession() : null;
+    const opening = openURLFromXR(url, session);
+    if (opening && beacon) sendOnClickMetric(adUnit, bannerData.campaignId);
   };
 
   const getCamera = () => {

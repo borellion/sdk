@@ -41,6 +41,11 @@ export function checkUserPlatform(): Promise<{
     confidence: string;
 }>;
 export function openURL(url: any): void;
+/**
+ * Leaves XR and opens a URL, once the browser will allow it to open a tab.
+ * @returns false if there is no URL or a click is already under way, in which case it shouldn't be counted
+ */
+export function openURLFromXR(url: string, session: any, exitXR?: () => Promise<unknown> | void): boolean;
 export function urlContainsUTMParams(url: any): boolean;
 export function appendUTMParams(url: any, adUnitId: any): string;
 export function visibilityCheck(bbMin: number[], bbMax: number[], cameraProjMatrix: number[], cameraWorldMatrix: number[]): boolean;
