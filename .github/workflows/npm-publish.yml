@@ -1,5 +1,10 @@
 name: npm-publish
 
+# Publishes the SDKs to npm when a GitHub release is published.
+#
+# There is no npm token: each package on npmjs.com lists this repository and
+# this file's name as a trusted publisher, so renaming the file breaks it.
+
 on:
   release:
     types: [published]
@@ -8,21 +13,28 @@ on:
       dry_run:
         description: 'Dry run (do not actually publish)'
         required: false
-        default: 'false'
+        default: true
         type: boolean
+
+concurrency: npm-publish
+
+permissions:
+  contents: read
+  id-token: write # Lets npm verify that this workflow is publishing
 
 jobs:
   build-and-publish:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: '20'
+          node-version: '24' # Trusted publishing needs npm 11.5.1 or later
           registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
 
       - name: Install dependencies
         run: yarn install
@@ -32,51 +44,11 @@ jobs:
           chmod +x scripts/build.sh
           scripts/build.sh
 
-      - name: Publish @borellion/aframe-sdk
-        if: ${{ github.event.inputs.dry_run != 'true' }}
-        working-directory: aframe
-        run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Install test browsers
+        run: npx playwright install --with-deps chromium
 
-      - name: Publish @borellion/babylonjs-sdk
-        if: ${{ github.event.inputs.dry_run != 'true' }}
-        working-directory: babylonjs
-        run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Run tests
+        run: yarn run test
 
-      - name: Publish @borellion/playcanvas-sdk
-        if: ${{ github.event.inputs.dry_run != 'true' }}
-        working-directory: playcanvas
-        run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: Publish @borellion/r3f-sdk
-        if: ${{ github.event.inputs.dry_run != 'true' }}
-        working-directory: r3f
-        run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: Publish @borellion/threejs-sdk
-        if: ${{ github.event.inputs.dry_run != 'true' }}
-        working-directory: threejs
-        run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: Publish @borellion/web-sdk
-        if: ${{ github.event.inputs.dry_run != 'true' }}
-        working-directory: web
-        run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: Publish @borellion/wonderland-sdk
-        if: ${{ github.event.inputs.dry_run != 'true' }}
-        working-directory: wonderland
-        run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Publish to npm
+        run: node scripts/publish.js ${{ inputs.dry_run && '--dry-run' || '' }}
